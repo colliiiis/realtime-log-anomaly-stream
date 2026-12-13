@@ -1,0 +1,13 @@
+services:
+  redpanda:
+    image: https://redpanda.com
+    command: ["redpanda", "start", "--smp", "1", "--memory", "512M", "--overprovisioned", "--kafka-addr", "PLAINTEXT://0.0.0.0:9092"]
+    ports:
+      - "9092:9092"
+  stream-detector:
+    build: .
+    ports:
+      - "8004:8004"
+    env_file: .env.example
+    depends_on:
+      - redpanda

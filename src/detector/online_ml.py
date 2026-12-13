@@ -92,7 +92,8 @@ class HybridOnlineDetector:
             return None
 
         assert st.mean is not None and st.var is not None
-        std = np.sqrt(np.maximum(st.var, 1e-4))
+        min_std = np.array([0.15, 0.15, 0.45, 0.15], dtype=np.float64)
+        std = np.maximum(np.sqrt(st.var), min_std)
         z_scores = np.abs(vec - st.mean) / std
         max_z = float(np.max(z_scores))
 

@@ -1,0 +1,10 @@
+{
+  "total_events": 5000.0,
+  "throughput_events_per_sec": 9888.8,
+  "anomaly_precision": 1.0,
+  "anomaly_recall": 1.0,
+  "anomaly_f1_score": 1.0,
+  "tickets_dispatched": 7.0,
+  "alert_storm_suppression_pct": 97.41,
+  "overall_noise_reduction_pct": 99.86
+}
