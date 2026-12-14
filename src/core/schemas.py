@@ -17,6 +17,8 @@ _DB_URI_RE = re.compile(
 _JWT_RE = re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b")
 _AWS_RE = re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_TOKEN_RE = re.compile(r"\b(?:Bearer\s+[A-Za-z0-9._-]{16,}|(?:sk|hf)_[A-Za-z0-9]{16,})\b", re.I)
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
 
 def sanitize_log_message(text: str) -> str:
@@ -26,7 +28,9 @@ def sanitize_log_message(text: str) -> str:
     cleaned = _DB_URI_RE.sub(r"\1[REDACTED_USER]:[REDACTED_PASSWORD]@", cleaned)
     cleaned = _JWT_RE.sub("[REDACTED_JWT]", cleaned)
     cleaned = _AWS_RE.sub("[REDACTED_AWS_KEY]", cleaned)
-    return _IPV4_RE.sub("[REDACTED_IP]", cleaned)
+    cleaned = _IPV4_RE.sub("[REDACTED_IP]", cleaned)
+    cleaned = _TOKEN_RE.sub("[REDACTED_TOKEN]", cleaned)
+    return _EMAIL_RE.sub("[REDACTED_EMAIL]", cleaned)
 
 
 def compute_stream_fingerprint(service: str, message: str) -> str:

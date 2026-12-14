@@ -61,3 +61,18 @@ def test_stale_event_skipped_and_pii_masked() -> None:
     assert "[REDACTED_PASSWORD]" in old_ev.message
     assert det.evaluate(old_ev) is None
     assert old_ev.is_stale is True
+
+
+def test_red_team_cardinality_cap_and_pii_email_token_masking() -> None:
+    ev = LogEvent(
+        service_name="auth",
+        level="ERROR",
+        message="Failed login for user@example.com with Bearer sk_live_1234567890abcdef1234",
+    )
+    assert "[REDACTED_EMAIL]" in ev.message
+    assert "[REDACTED_TOKEN]" in ev.message
+
+    det = HybridOnlineDetector()
+    for i in range(1050):
+        det.evaluate(LogEvent(service_name=f"spoof_svc_{i}", message="ping"))
+    assert len(det._services) <= 1000

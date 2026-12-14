@@ -30,6 +30,7 @@ class _ServiceStats:
     seen_count: int = 0
     mean: np.ndarray | None = None
     var: np.ndarray | None = None
+    anchor_mean: np.ndarray | None = None
 
 
 class HybridOnlineDetector:
@@ -83,9 +84,13 @@ class HybridOnlineDetector:
         vec = self._extract_features(event)
         st = self._services.get(event.service_name)
         if st is None:
+            if len(self._services) >= 1000:
+                oldest_key = next(iter(self._services))
+                self._services.pop(oldest_key, None)
             st = _ServiceStats(
                 seen_count=1,
                 mean=vec.copy(),
+                anchor_mean=vec.copy(),
                 var=np.array([0.05, 0.05, 0.25, 0.05], dtype=np.float64),
             )
             self._services[event.service_name] = st
@@ -127,5 +132,10 @@ class HybridOnlineDetector:
     def _update_ewma(self, st: _ServiceStats, vec: np.ndarray) -> None:
         assert st.mean is not None and st.var is not None
         diff = vec - st.mean
-        st.mean = st.mean + self.alpha * diff
+        candidate_mean = st.mean + self.alpha * diff
+        if st.anchor_mean is not None:
+            candidate_mean = np.clip(
+                candidate_mean, st.anchor_mean * 0.5, np.maximum(st.anchor_mean * 2.5, 1.5)
+            )
+        st.mean = candidate_mean
         st.var = (1.0 - self.alpha) * (st.var + self.alpha * (diff**2))

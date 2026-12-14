@@ -1,9 +1,15 @@
 import asyncio
+import re
 
 import httpx
 
 from core.config import settings
 from core.schemas import RemediationTicket
+
+_INJECTION_RE = re.compile(
+    r"\b(?:ignore\s+(?:all\s+)?(?:previous|prior)\s+instructions|curl\b[^;&]*\|\s*(?:ba)?sh)\b|<\|im_start\|>",
+    re.I,
+)
 
 
 class IncidentDispatcher:
@@ -14,12 +20,16 @@ class IncidentDispatcher:
         self.failed_count: int = 0
 
     async def dispatch(self, ticket: RemediationTicket) -> bool:
+        safe_log = _INJECTION_RE.sub("[REDACTED_INJECTION]", ticket.aggregated_log)
         if settings.dispatcher_mode == "dry_run":
             self.dispatched_count += 1
             return True
 
-        headers = {"X-Trace-ID": ticket.trace_id}
-        payload = {"raw_log": ticket.aggregated_log}
+        headers = {
+            "X-Trace-ID": ticket.trace_id,
+            "X-Source-Detector": "realtime-log-anomaly-stream",
+        }
+        payload = {"raw_log": safe_log}
         for attempt in range(3):
             try:
                 async with httpx.AsyncClient(timeout=10.0) as client:

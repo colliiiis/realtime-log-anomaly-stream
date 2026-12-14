@@ -49,6 +49,8 @@ async def _process_single_event(ev: LogEvent) -> None:
     ok = await dispatcher.dispatch(ticket)
     if ok:
         TICKETS_DISPATCHED.inc()
+    else:
+        broker.dead_letter_tickets.appendleft(ticket)
 
 
 async def _stream_worker() -> None:
@@ -140,4 +142,13 @@ def list_anomalies() -> dict[str, Any]:
         "noise_reduction_rate_pct": noise_reduction,
         "recent_anomalies_count": total_anomalies,
         "recent_tickets": [t.model_dump() for t in list(broker.recent_tickets)[:10]],
+    }
+
+
+@app.get("/dlq")
+def list_dead_letter_tickets() -> dict[str, Any]:
+    return {
+        "failed_count": dispatcher.failed_count,
+        "dlq_size": len(broker.dead_letter_tickets),
+        "tickets": [t.model_dump() for t in list(broker.dead_letter_tickets)[:20]],
     }

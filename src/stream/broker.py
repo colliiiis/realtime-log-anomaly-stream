@@ -16,6 +16,7 @@ class BoundedAsyncBroker:
         self.raw_logs: asyncio.Queue[LogEvent] = asyncio.Queue(maxsize=maxsize)
         self.recent_anomalies: deque[AnomalyAlert] = deque(maxlen=200)
         self.recent_tickets: deque[RemediationTicket] = deque(maxlen=200)
+        self.dead_letter_tickets: deque[RemediationTicket] = deque(maxlen=200)
         self.backpressure_rejects: int = 0
 
     def publish_raw(self, event: LogEvent) -> None:
