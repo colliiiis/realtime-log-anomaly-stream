@@ -80,12 +80,24 @@ realtime-log-anomaly-stream/
 └── SECURITY.md                # Threat model & streaming hardening controls
 ```
 
+## 5-Project Ecosystem Navigation
+
+| Service | Port | Role & Repository |
+| :--- | :---: | :--- |
+| 1. Knowledge RAG | 8001 | [rag-eval-engine](https://github.com/colliiiis/rag-eval-engine) |
+| 2. Incident Triage | 8000 | [aiops-incident-triage](https://github.com/colliiiis/aiops-incident-triage) |
+| 3. SRE Orchestrator | 8002 | [sre-autonomous-agent](https://github.com/colliiiis/sre-autonomous-agent) |
+| 4. AI Gateway | 8003 | [llm-gateway-serving](https://github.com/colliiiis/llm-gateway-serving) |
+| 5. Stream Detector | 8004 | **realtime-log-anomaly-stream** (this repo) |
+
 ## Configuration
 
-- `STREAM_BACKEND`: `memory` (default) or `kafka` (Redpanda)
-- `DISPATCHER_MODE`: `dry_run` (default) or `live` (forwards to Project #3 :8002)
-- `ANOMALY_Z_THRESHOLD`: Multivariate EWMA Z-score alert threshold (`3.0`)
-- `CLEAN_BASELINE_Z_CAP`: Boiled-frog guard cap for baseline updates (`1.5`)
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `STREAM_BACKEND` | Broker mode: memory or kafka (Redpanda) | `memory` |
+| `DISPATCHER_MODE` | Forwarding mode: dry_run or live (:8002) | `dry_run` |
+| `ANOMALY_Z_THRESHOLD` | Multivariate EWMA Z-score alert threshold | `3.0` |
+| `CLEAN_BASELINE_Z_CAP` | Boiled-frog guard cap for baseline updates | `1.5` |
 
 ## Security & License
 
