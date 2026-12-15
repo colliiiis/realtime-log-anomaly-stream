@@ -22,12 +22,31 @@ flowchart TD
     E --> F[Triage #2 & RAG #1<br/>via Gateway #4]
 ```
 
-## Streaming Benchmark (5,000 Events, 3 Injected Incident Storms)
+## Streaming Benchmark (5,000 Events)
 
-- **Throughput:** 9,888.8 events/sec (O(1) vectorized NumPy EWMA without blocking event loop)
-- **Anomaly Precision / Recall / F1:** 100.0% / 100.0% / 1.000 (0 false positives with Boiled-Frog Guard)
-- **Alert Storm Suppression Rate:** 97.41% (270 storm alerts collapsed into 7 escalated tickets)
-- **Overall Noise Reduction Rate:** 99.86% (only 7 actionable tickets sent to LLM agent out of 5,000 logs)
+| Metric | Result | Notes |
+| :--- | :---: | :--- |
+| Throughput | 5,036.1 events/sec | O(1) NumPy EWMA |
+| Precision / Recall / F1 | 100% / 100% / 1.00 | Synthetic 5k stream |
+| Storm Suppression | 97.41% | 270 alerts -> 7 tickets |
+| Noise Reduction | 99.86% | 4,993/5,000 filtered |
+
+> Evaluated on a 5,000-event synthetic replay benchmark with 3 injected fault patterns; real-world noisy logs require per-service calibration.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| POST | `/ingest` | Ingest single log event |
+| POST | `/ingest/batch` | Ingest up to 500 events |
+| GET | `/anomalies` | View alerts and noise stats |
+| GET | `/dlq` | Inspect dead-letter queue |
+| GET | `/metrics` | Prometheus OpenMetrics |
+
+## Limitations & Future Roadmap
+
+- Synthetic benchmark assumes stationary noise; production requires per-service calibration.
+- In-memory queue suits single-node setups; switch to Redpanda mode for multi-replica scale.
 
 ## Live API Demo
 
